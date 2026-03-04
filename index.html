@@ -124,26 +124,26 @@ document.getElementById('btnOtp').onclick = async () => {
   }
 };
 
-document.getElementById('btnVerify').onclick = async () => {
+// FINAL handler for the Verify button (front-end)
+document.getElementById('btnVerify').onclick = () => {
   const code = document.getElementById('otp').value.trim();
   if (!/^\d{6}$/.test(code)) { setMsg('<span class="status-err">Please enter the 6‑digit OTP.</span>'); return; }
   setMsg('Verifying OTP…');
-  try {
-    const r = await fetch(`${apiBase}/verify-otp`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      redirect: 'follow',
-      body: JSON.stringify({ code })
-    });
 
-    if (r.redirected) { location.href = r.url; return; }
-    if (r.ok && r.url) { location.href = r.url; return; }
+  // Create and submit a normal form to /api/verify-otp
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = `${apiBase}/verify-otp`;
+  form.style.display = 'none';
 
-    setMsg('<span class="status-err">Invalid or expired OTP.</span>');
-  } catch {
-    setMsg('<span class="status-err">Network error verifying OTP.</span>');
-  }
+  const input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = 'code';
+  input.value = code;
+  form.appendChild(input);
+
+  document.body.appendChild(form);
+  form.submit(); // Browser navigates and follows all redirects to FormSG
 };
 </script>
 </body>
